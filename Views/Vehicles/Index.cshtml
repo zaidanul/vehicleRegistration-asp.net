@@ -1,0 +1,150 @@
+@model IEnumerable<vehicle.Models.Vehicle>
+
+@{
+    ViewData["Title"] = "Vehicle Registrationt";
+}
+
+<partial name="_NotificationPartial" />
+
+<div class="card shadow-sm">
+    <div class="card-header bg-black text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0"><i class="bi bi-car-front-fill me-2"></i>Vehicle Registration List</h4>
+        <a asp-action="Create" class="btn btn-light btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>Add Vehicle
+        </a>
+    </div>
+    <div class="card-body">
+        <form asp-action="Index" method="get" class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-hash"></i></span>
+                    <input type="text" name="searchRegNo" class="form-control"
+                           placeholder="Registration Number"
+                           value="@ViewData["SearchRegNo"]" />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <input type="text" name="searchOwner" class="form-control"
+                           placeholder="Owner Name"
+                           value="@ViewData["SearchOwner"]" />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-success me-2">
+                    <i class="bi bi-search me-1"></i>Search
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-lg me-1"></i>Clear
+                </a>
+            </div>
+        </form>
+    
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Plat Nomor </th>
+                        <th>Nama Pemilik</th>
+                        <th>Merk Kendaraan</th>
+                        <th>Tahun Pembuatan</th>
+                        <th>Kapasitas Silinder</th>
+                        <th>Warna Kendaraan</th>
+                        <th>Jenis Bahan Bakar</th>
+                        <th class="text-center" style="min-width:200px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td><strong>@item.RegistrationNumber</strong></td>
+                                <td>@item.OwnerName</td>
+                                <td>@item.VehicleBrand</td>
+                                <td>@item.ManufactureYear</td>
+                                <td>@item.CylinderCapacity cc</td>
+                                <td>
+                                    @item.VehicleColor
+                                </td>
+                                <td>@item.FuelType</td>
+                                <td class="text-center">
+                                    <a asp-action="Details" asp-route-id="@item.RegistrationNumber"
+                                       class="btn btn-success btn-sm me-1" title="Detail">
+                                        <i class="bi bi-eye"></i> Detail
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.RegistrationNumber"
+                                       class="btn btn-primary btn-sm me-1" title="Edit">
+                                        <i class="bi bi-pencil-square"></i> Edit
+                                    </a>
+                                    <button type="button" class="btn btn-danger btn-sm btn-delete"
+                                            data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                            data-reg="@item.RegistrationNumber" title="Delete">
+                                        <i class="bi bi-trash3"></i> Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                No vehicle records found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer text-muted text-end">
+        Total Records: <strong>@Model.Count()</strong>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>konfirmasi hapus
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Apakah anda yakin ingin menghapus data ini?</p>
+                <p class="mb-0">Plat Nomor: <strong id="deleteRegNo"></strong></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>Cancel
+                </button>
+                <form id="deleteForm" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash3 me-1"></i>Confirm Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.btn-delete').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var regNo = this.getAttribute('data-reg');
+                    document.getElementById('deleteRegNo').textContent = regNo;
+                    document.getElementById('deleteForm').action =
+                        '@Url.Action("Delete", "Vehicles")/' + encodeURIComponent(regNo);
+                });
+            });
+        });
+    </script>
+}
